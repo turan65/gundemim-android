@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 410) {
             val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
-            pendingGeoCallback?.invoke(pendingGeoOrigin, granted, false)
+            pendingGeoOrigin?.let { pendingGeoCallback?.invoke(it, granted, false) }
             pendingGeoCallback = null
             pendingGeoOrigin = null
         }
