@@ -1,32 +1,51 @@
-# GÜNDEMİM Android uygulama projesi
+# GündemPusula Android uygulaması
 
-Bu klasör, Android Studio ile APK'ya dönüştürülebilen kaynak projedir. Burada hazır/imzalı APK bulunmaz.
+Bu depo, mevcut Android uygulamasının devam eden kaynak projesidir. Proje sıfırdan oluşturulmamış; mevcut Android uygulaması geliştirilmiştir.
 
-## Gereksinimler
-- Android Studio (Hedgehog veya daha yeni)
+## Geliştirme ortamı
+- Android Studio Hedgehog veya daha yeni
 - JDK 17
 - Android SDK 35
+- Kotlin 2.0.21
+- Android Gradle Plugin 8.6.1
 
-## APK oluşturma
-1. ZIP dosyasını çıkarın.
-2. Android Studio > Open ile `GundemimAndroid` klasörünü açın.
-3. Gradle eşitlemesinin bitmesini bekleyin.
+## APK derleme
+1. Depoyu klonlayın.
+2. Android Studio ile `GundemimAndroid` klasörünü açın.
+3. Gradle eşitlemesini tamamlayın.
 4. Build > Build Bundle(s) / APK(s) > Build APK(s) seçin.
-5. APK, `app/build/outputs/apk/debug/app-debug.apk` konumunda oluşur.
-6. Telefonunuza aktarın ve Android'in izin verdiği şekilde yükleyin.
+5. APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Veri kaynakları
-- Haberler: Google News RSS araması (Türkçe/Türkiye).
-- Hava durumu: Open-Meteo; Van koordinatları varsayılan olarak tanımlıdır.
-- Video: Haber başlığıyla YouTube arama bağlantısı.
+GitHub Actions iş akışı `.github/workflows/build.yml` üzerinden APK derlemesi yapar ve `Gundemim-APK` adlı artifact üretir.
 
-## Notlar
-- Haber ve hava durumu canlı verileri internet bağlantısı gerektirir.
-- RSS akışları ve üçüncü taraf servisler zaman zaman erişilemez olabilir.
-- Uygulama şu an Van hava durumunu gösterir; şehir seçimi ve bildirimler sonraki geliştirme adımlarıdır.
-- Bu proje bir başlangıç sürümüdür; mağazada yayınlamadan önce paket imzalama, gizlilik bildirimi ve kapsamlı cihaz testleri gerekir.
+## Mevcut özellikler
+- Canlı saat ve tarih.
+- Google News RSS üzerinden Türkçe haber akışı.
+- Türkiye, dünya, ekonomi, spor ve teknoloji haber kategorileri.
+- Open-Meteo üzerinden anlık, saatlik ve günlük hava durumu.
+- Şehir seçimi: Ankara, İstanbul, İzmir, Adıyaman, Antalya, Bursa, Diyarbakır, Erzurum, Gaziantep, Konya ve Van.
+- Android konum izni verildiğinde cihaz konumuna göre hava durumu.
+- USGS GeoJSON akışı üzerinden son 24 saatin dünya deprem listesi.
+- Haberlerin açık kaynak bağlantılarına yönlendirme.
+- Açık ve pastel renkli kart tabanlı WebView arayüzü.
+- Uygulama açık ve görünürken 15 dakikalık yenileme.
 
-## 1.1.1 teknik düzeltmesi
-- Haber yanıtları kendi kategori bilgileriyle eşleştirilir.
-- Kullanıcının son seçtiği kategoriden daha eski gelen yanıtlar ekrandaki akışı değiştirmez.
-- APK derlemesi ana dalın kaynak kodunu kullanır; başka bir geliştirme dalına geçiş yapmaz.
+## Veri kaynakları ve sınırlar
+- Haberler: Google News RSS arama akışları. Kaynak haber sayfası bağlantısı gösterilir; haber metni kopyalanmaz.
+- Hava durumu: Open-Meteo Forecast API.
+- Depremler: USGS Earthquake Hazards Program, `all_day.geojson`.
+- Video: Şimdilik haber başlığına göre YouTube arama bağlantıları; doğrudan yayıncı video entegrasyonu sonraki aşamadır.
+- Spor: Şimdilik haber akışı kategorisi vardır; canlı skor ve fikstür entegrasyonu sonraki aşamadır.
+- AFAD ve Kandilli verileri henüz doğrudan entegre değildir. USGS listesi Türkiye'deki resmî acil durum bildirimi yerine geçmez.
+
+## Yenileme davranışı
+Haber, hava durumu ve deprem verileri uygulama ekranda açık ve görünürken yaklaşık 15 dakikada bir yenilenir. Android arka plan çalışma kısıtlamaları nedeniyle uygulama kapalıyken her 15 dakikada bir kesin yenileme garantisi verilmez.
+
+## Gizlilik ve izinler
+Konum özelliği Android'in konum iznini gerektirir. Kullanıcı izin vermezse şehir listesinden manuel seçim yapabilir. Konum bilgisi yalnızca seçilen koordinatlarla hava durumu sorgusu yapmak için kullanılır.
+
+## Sürüm
+- Version code: 3
+- Version name: 1.2
+
+Bu sürüm geliştirme aşamasındadır. Yayın öncesi farklı Android cihazlarda test, erişilebilirlik kontrolü, gizlilik bildirimi, kaynak lisanslarının incelenmesi ve imzalı release APK hazırlanması gerekir.
