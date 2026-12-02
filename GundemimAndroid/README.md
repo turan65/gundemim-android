@@ -25,3 +25,8 @@ Bu klasör, Android Studio ile APK'ya dönüştürülebilen kaynak projedir. Bur
 - RSS akışları ve üçüncü taraf servisler zaman zaman erişilemez olabilir.
 - Uygulama şu an Van hava durumunu gösterir; şehir seçimi ve bildirimler sonraki geliştirme adımlarıdır.
 - Bu proje bir başlangıç sürümüdür; mağazada yayınlamadan önce paket imzalama, gizlilik bildirimi ve kapsamlı cihaz testleri gerekir.
+
+## 1.1.1 teknik düzeltmesi
+- Haber yanıtları kendi kategori bilgileriyle eşleştirilir.
+- Kullanıcının son seçtiği kategoriden daha eski gelen yanıtlar ekrandaki akışı değiştirmez.
+- APK derlemesi ana dalın kaynak kodunu kullanır; başka bir geliştirme dalına geçiş yapmaz.
