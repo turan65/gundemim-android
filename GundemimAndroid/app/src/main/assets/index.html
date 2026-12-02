@@ -16,6 +16,39 @@ main{max-width:760px;margin:auto;padding:16px 15px 20px}.section-head{display:fl
 .note{font-size:10px;line-height:1.55;color:#9695a1;padding:10px 3px}.loading{text-align:center;padding:24px 12px;color:#9995a6;font-size:12px}.empty{background:#fff;border:1px dashed #e8e0ea;border-radius:17px;padding:20px;color:#898696;font-size:12px;line-height:1.5}
 .page{display:none}.page.active{display:block}.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fffc;border-top:1px solid #eee8e8;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav{border:0;background:transparent;color:#9993a2;border-radius:14px;padding:7px 2px;font-size:9px;font-weight:750;display:grid;justify-items:center;gap:3px}.nav .ico{font-size:19px}.nav.active{background:#f0ebf8;color:#7966a8}
 @media(min-width:600px){main{padding-left:22px;padding-right:22px}.quickgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.clock{font-size:48px}}
+
+/* En Yeni Gündem — refreshed interface */
+:root{--bg:#f3f5fa;--paper:#fff;--ink:#172033;--muted:#778197;--line:#e7ebf2;--pink:#fff0f1;--peach:#fff2e6;--lilac:#f0edff;--mint:#e8f7ef;--blue:#e8f1ff;--accent:#4358a8;--shadow:0 9px 26px #26365312}
+body{background:var(--bg);color:var(--ink);padding-bottom:145px}
+.top{background:linear-gradient(135deg,#111d3b 0%,#273e75 58%,#5368a6 100%);color:#fff;padding:22px 19px 23px;border:0;border-radius:0 0 28px 28px;box-shadow:0 12px 30px #1a2b5025}
+.logo{background:linear-gradient(145deg,#ffbd68,#ff8d78);color:#17213b;font-size:22px}
+.live{background:#d9f7e7;color:#14734b}
+.greeting,.date,.welcome{color:#d7def1}.clock{color:#fff}.brand{font-size:14px;letter-spacing:.8px}
+main{padding-top:8px}
+.section-head{margin-top:24px}.section-head h2{font-size:18px;letter-spacing:-.5px}
+.weather{background:linear-gradient(125deg,#e5edff,#f2edff 65%,#fff0f0);border:0}
+.quick{border:0;min-height:104px;border-radius:20px;transition:transform .15s}.quick:active{transform:scale(.97)}
+.news-card{border:0;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #24334c0c}
+.headline{font-size:16px;color:#1e2940;line-height:1.4}
+.news-kicker{color:#5068b2}
+.tabs{padding-bottom:10px}.tab{border:1px solid #e4e8f0}.tab.active{background:#263e79;border-color:#263e79}
+.bottom{bottom:57px;border:1px solid #e8ebf2;border-radius:20px 20px 0 0;box-shadow:0 -8px 25px #2636530c}
+.nav.active{background:#e9edfa;color:#304a8c}
+.feature{border:0;border-radius:20px}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#101827;border-radius:15px;overflow:hidden;margin-top:13px}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-label{font-size:10px;color:#64718b;font-weight:800;margin-top:11px;letter-spacing:.5px}
+.video-missing{background:#f2f4f9;border-radius:14px;padding:14px;margin-top:12px;font-size:11px;color:#778197}
+.nav-history{position:fixed;z-index:8;bottom:0;left:0;right:0;height:58px;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;border-top:1px solid #e7ebf2;padding-bottom:env(safe-area-inset-bottom)}
+.history-btn{height:38px;min-width:112px;border:0;border-radius:13px;background:#edf1fa;color:#253c75;font-weight:800;font-size:12px}
+.history-btn:disabled{opacity:.35}
+.history-label{font-size:10px;color:#8791a4;min-width:76px;text-align:center}
+.reader-panel{position:fixed;z-index:20;inset:0;background:#f3f5fa;display:none;flex-direction:column}
+.reader-panel.open{display:flex}.reader-head{padding:12px;background:#17294f;color:#fff;display:flex;align-items:center;gap:12px}
+.reader-head button{border:0;border-radius:10px;padding:9px 13px;background:#fff;color:#17294f;font-weight:800}
+.reader-frame{border:0;flex:1;width:100%;background:#fff}
+@media(min-width:600px){.bottom{bottom:58px;left:50%;right:auto;transform:translateX(-50%);width:min(600px,100%);border-radius:20px 20px 0 0}.nav-history{height:58px}}
+
 </style>
 </head>
 <body>
@@ -58,22 +91,31 @@ main{max-width:760px;margin:auto;padding:16px 15px 20px}.section-head{display:fl
 <p class="note">Videolar yayıncı platformunda açılır. Açılma hızı internet bağlantına ve video sağlayıcısına bağlıdır.</p>
 </section>
 </main>
+<div class="reader-panel" id="readerPanel"><div class="reader-head"><button onclick="closeReader()">← Geri</button><b id="readerTitle">Haber</b></div><iframe class="reader-frame" id="readerFrame" referrerpolicy="no-referrer"></iframe></div>
 <nav class="bottom"><button class="nav active" data-page="home"><span class="ico">⌂</span>Ana Sayfa</button><button class="nav" data-page="news"><span class="ico">▤</span>Haberler</button><button class="nav" data-page="videos"><span class="ico">▷</span>Videolar</button><button class="nav" data-page="jobs"><span class="ico">♡</span>İş Fırsatları</button></nav>
+<div class="nav-history"><button class="history-btn" id="backBtn" onclick="goBack()" disabled>← Geri</button><span class="history-label" id="historyLabel">Ana sayfa</span><button class="history-btn" id="forwardBtn" onclick="goForward()" disabled>İleri →</button></div>
 <script>
 const $=id=>document.getElementById(id);let activeCategory='Hepsi';let pendingCategory='Hepsi';let cachedNews=[];
+const pageStack=['home'];let pageIndex=0;
+function syncHistory(){ $('backBtn').disabled=pageIndex<=0;$('forwardBtn').disabled=pageIndex>=pageStack.length-1;$('historyLabel').textContent=({home:'Ana sayfa',news:'Haberler',videos:'Videolar',jobs:'İş fırsatları'}[pageStack[pageIndex]]||'Sayfa');}
+function goBack(){if($('readerPanel').classList.contains('open')){closeReader();return;}if(pageIndex>0){pageIndex--;renderHistoryPage();}}
+function goForward(){if(pageIndex<pageStack.length-1){pageIndex++;renderHistoryPage();}}
+function renderHistoryPage(){const p=pageStack[pageIndex];document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p));syncHistory();window.scrollTo({top:0,behavior:'smooth'});if(p==='news'&&!cachedNews.length)loadNews(activeCategory);}
+function openReader(url,title){try{const u=new URL(url);if(u.protocol!=='https:')return;}catch(e){return;}$('readerTitle').textContent=title||'Haber kaynağı';$('readerFrame').src=url;$('readerPanel').classList.add('open');}
+function closeReader(){$('readerPanel').classList.remove('open');$('readerFrame').src='about:blank';}
 function updateClock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').innerHTML=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})+'<br>'+d.getFullYear();const h=d.getHours();$('greeting').textContent=(h<11?'Günaydın ☀️':h<18?'Güzel bir gün dileriz 🌷':'İyi akşamlar 🌙')+' Bugün de gündem seninle.';}
 updateClock();setInterval(updateClock,1000);
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='news'&&!cachedNews.length)loadNews(activeCategory);}
+function showPage(name){if(pageStack[pageIndex]!==name){pageStack.splice(pageIndex+1);pageStack.push(name);pageIndex=pageStack.length-1;}renderHistoryPage();}
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
 function setCategory(cat){activeCategory=cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.cat===cat));loadNews(cat);showPage('news');}
 function loadNews(cat){activeCategory=cat||'Hepsi';pendingCategory=activeCategory;$('news').innerHTML='<div class="loading">Taze haberler geliyor… ✨</div>';if($('newsStatus'))$('newsStatus').textContent='Kaynaklar kontrol ediliyor';if(window.AndroidApp)AndroidApp.loadNews(activeCategory);}
 function refreshAll(){loadNews(activeCategory);if(window.AndroidApp)AndroidApp.loadWeather();}
-window.onNewsLoaded=function(raw){activeCategory=pendingCategory;let items=[];try{items=JSON.parse(raw)}catch(e){}cachedNews=items;if(!items.length){const msg='<div class="empty">Haber akışına şu anda ulaşılamadı. Bağlantını kontrol edip yeniden deneyebilirsin. 💗</div>';if($('news'))$('news').innerHTML=msg;if($('homeNews'))$('homeNews').innerHTML=msg;return;}const cards=items.map((n,i)=>'<article class="news-card"><div class="news-kicker">'+escapeHtml(activeCategory)+' · GÜNDEM '+(i+1)+'</div><div class="headline">'+escapeHtml(n.title)+'</div><div class="meta">'+escapeHtml(n.date||'Güncel haber')+'</div>'+(n.description?'<div class="desc">'+escapeHtml(n.description.slice(0,220))+'</div>':'')+'<div class="actions"><a href="'+safeUrl(n.link)+'" target="_blank">Kaynağında oku ↗</a><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n.title)+'" target="_blank">▶ Video ara</a></div></article>').join('');if($('news'))$('news').innerHTML=cards;if($('homeNews'))$('homeNews').innerHTML=items.slice(0,3).map((n,i)=>'<article class="news-card"><div class="news-kicker">GÜNÜN ÖNE ÇIKANI · '+(i+1)+'</div><div class="headline">'+escapeHtml(n.title)+'</div><div class="meta">'+escapeHtml(n.date||'Güncel haber')+'</div><div class="actions"><a href="'+safeUrl(n.link)+'" target="_blank">Haberi oku ↗</a></div></article>').join('');if($('newsStatus'))$('newsStatus').textContent=items.length+' haber listelendi · son kontrol şimdi';};
+window.onNewsLoaded=function(raw){activeCategory=pendingCategory;let items=[];try{items=JSON.parse(raw)}catch(e){}cachedNews=items;if(!items.length){const msg='<div class="empty">Haber akışına şu anda ulaşılamadı. Bağlantını kontrol edip yeniden deneyebilirsin. 💗</div>';if($('news'))$('news').innerHTML=msg;if($('homeNews'))$('homeNews').innerHTML=msg;return;}const cards=items.map((n,i)=>'<article class="news-card"><div class="news-kicker">'+escapeHtml(activeCategory)+' · GÜNDEM '+(i+1)+'</div><div class="headline">'+escapeHtml(n.title)+'</div><div class="meta">'+escapeHtml(n.date||'Güncel haber')+'</div>'+(n.description?'<div class="desc">'+escapeHtml(n.description.slice(0,220))+'</div>':'')+(n.videoId?'<div class="video-label">▶ HABERİN VİDEOSU · UYGULAMA İÇİNDE</div><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(n.videoId)+'?playsinline=1&rel=0" title="Haber videosu" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'<div class="video-missing">Bu haber için şu anda eşleşen bir video bulunamadı.</div>')+'<div class="actions"><a href="#" onclick="openReader(\''+safeUrl(n.link)+'\',\''+escapeHtml(n.title).replace(/&#39;/g,'')+'\');return false">Haberi uygulama içinde oku →</a></div></article>').join('');if($('news'))$('news').innerHTML=cards;if($('homeNews'))$('homeNews').innerHTML=items.slice(0,3).map((n,i)=>'<article class="news-card"><div class="news-kicker">GÜNÜN ÖNE ÇIKANI · '+(i+1)+'</div><div class="headline">'+escapeHtml(n.title)+'</div><div class="meta">'+escapeHtml(n.date||'Güncel haber')+'</div><div class="actions"><a href="'+safeUrl(n.link)+'" target="_blank">Haberi oku ↗</a></div></article>').join('');if($('newsStatus'))$('newsStatus').textContent=items.length+' haber listelendi · son kontrol şimdi';};
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:'#'}catch(e){return '#'}}
 function weatherText(c){if(c===0)return 'Güneşli';if([1,2,3].includes(c))return 'Parçalı bulutlu';if([45,48].includes(c))return 'Sisli';if([51,53,55,61,63,65,80,81,82].includes(c))return 'Yağışlı';if([71,73,75,77,85,86].includes(c))return 'Karlı';return 'Değişken';}
 window.onWeatherLoaded=function(raw){let w;try{w=JSON.parse(raw)}catch(e){return}if(w.error){$('weatherStatus').textContent='Hava durumu şu an alınamadı';return}const c=w.current||{};$('temp').textContent=Math.round(c.temperature_2m??0)+'°';$('feels').textContent='Hissedilen '+Math.round(c.apparent_temperature??0)+'° · Nem '+(c.relative_humidity_2m??'--')+'%';$('weatherStatus').textContent=weatherText(c.weather_code)+' · Rüzgâr '+Math.round(c.wind_speed_10m??0)+' km/sa';$('weatherIcon').textContent=([71,73,75,77,85,86].includes(c.weather_code)?'❄️':[61,63,65,80,81,82].includes(c.weather_code)?'🌧️':[0,1].includes(c.weather_code)?'☀️':'⛅');const d=w.daily||{};$('days').innerHTML=(d.time||[]).map((date,i)=>'<div class="day">'+new Date(date+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short'})+'<b>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</b>'+weatherText(d.weather_code[i])+'</div>').join('');const h=w.hourly||{};let ix=(h.time||[]).findIndex(t=>new Date(t)>=new Date());if(ix<0)ix=0;$('hours').innerHTML=(h.time||[]).slice(ix,ix+8).map((t,j)=>'<div class="hour">'+new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit'})+'<b>'+Math.round(h.temperature_2m[ix+j])+'°</b>Yağış %'+(h.precipitation_probability?.[ix+j]??0)+'</div>').join('');};
-window.onload=()=>{refreshAll();};\n// Keep the dashboard fresh while it remains open; avoid excessive background requests.\nsetInterval(()=>{if(document.visibilityState==='visible')refreshAll();},15*60*1000);\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll();});
+window.onload=()=>{syncHistory();refreshAll();};\n// Keep the dashboard fresh while it remains open; avoid excessive background requests.\nsetInterval(()=>{if(document.visibilityState==='visible')refreshAll();},15*60*1000);\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll();});
 </script>
 </body></html>
