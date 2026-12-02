@@ -89,7 +89,7 @@ class MainActivity : Activity() {
                     connection.disconnect()
                 } catch (_: Exception) { }
                 runOnUiThread {
-                    web.evaluateJavascript("window.onNewsLoaded(${JSONObject.quote(result.toString())})", null)
+                    web.evaluateJavascript("window.onNewsLoaded(${JSONObject.quote(category)},${JSONObject.quote(result.toString())})", null)
                 }
             }
         }
