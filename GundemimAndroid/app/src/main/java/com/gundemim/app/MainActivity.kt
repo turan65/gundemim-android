@@ -71,9 +71,8 @@ class MainActivity : Activity() {
         return try {
             val query = URLEncoder.encode(title.take(120), "UTF-8")
             connection = URL("https://www.youtube.com/feeds/videos.xml?search_query=$query").openConnection() as HttpURLConnection
-            connection.connectTimeout = 5000
-            connection.readTimeout = 3500
             connection.connectTimeout = 3500
+            connection.readTimeout = 3500
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
             val xml = connection.inputStream.bufferedReader().use { it.readText() }
             Regex("<yt:videoId>([^<]+)</yt:videoId>").find(xml)?.groupValues?.getOrNull(1) ?: ""
@@ -149,7 +148,7 @@ class MainActivity : Activity() {
                     }
                     connection.disconnect()
                 } catch (_: Exception) { }
-                // Attach related YouTube RSS videos to the first six stories.
+                // Attach related YouTube RSS videos to the first three stories.
                 for (i in 0 until minOf(result.length(), 3)) {
                     val item = result.optJSONObject(i) ?: continue
                     val videoId = findRelatedVideoId(item.optString("title"))
