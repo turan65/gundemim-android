@@ -68,12 +68,13 @@ class MainActivity : Activity() {
             worker.execute {
                 val result = JSONArray()
                 val query = when (category.lowercase()) {
-                    "hepsi" -> "Türkiye dünya ekonomi spor teknoloji son dakika haberleri"
-                    "dünya" -> "dünya haberleri"
-                    "ekonomi" -> "Türkiye ekonomi enflasyon asgari ücret"
-                    "spor" -> "Türkiye spor haberleri"
-                    "teknoloji" -> "teknoloji bilim haberleri"
-                    else -> "Türkiye gündem son dakika"
+                    "hepsi" -> "Türkiye dünya ekonomi spor futbol basketbol teknoloji bilim son dakika haberleri"
+                    "türkiye" -> "Türkiye son dakika siyaset gündem yerel haberler"
+                    "dünya" -> "dünya uluslararası son dakika haberleri"
+                    "ekonomi" -> "Türkiye ekonomi piyasalar enflasyon döviz altın"
+                    "spor" -> "Türkiye spor futbol Süper Lig milli takım basketbol voleybol transfer"
+                    "teknoloji" -> "teknoloji bilim yapay zeka uzay siber güvenlik haberleri"
+                    else -> "Türkiye son dakika gündem haberleri"
                 }
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val feed = "https://news.google.com/rss/search?q=$encoded&hl=tr&gl=TR&ceid=TR:tr"
