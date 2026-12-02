@@ -100,6 +100,7 @@ const pageStack=['home'];let pageIndex=0;
 function syncHistory(){ $('backBtn').disabled=pageIndex<=0;$('forwardBtn').disabled=pageIndex>=pageStack.length-1;$('historyLabel').textContent=({home:'Ana sayfa',news:'Haberler',videos:'Videolar',jobs:'İş fırsatları',earthquakes:'Depremler'}[pageStack[pageIndex]]||'Sayfa');}
 function goBack(){if($('readerPanel').classList.contains('open')){closeReader();return;}if(pageIndex>0){pageIndex--;renderHistoryPage();}}
 function goForward(){if(pageIndex<pageStack.length-1){pageIndex++;renderHistoryPage();}}
+window.handleAndroidBack=function(){if($('readerPanel').classList.contains('open')){closeReader();return true;}if(pageIndex>0){goBack();return true;}return false;};
 function renderHistoryPage(){const p=pageStack[pageIndex];document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p));syncHistory();window.scrollTo({top:0,behavior:'smooth'});if(p==='news'&&!cachedNews.length)loadNews(activeCategory);if(p==='earthquakes')loadEarthquakes();}
 function openReader(url,title){try{const u=new URL(url);if(u.protocol!=='https:')return;}catch(e){return;}$('readerTitle').textContent=title||'Haber kaynağı';$('readerFrame').src=url;$('readerPanel').classList.add('open');}
 function closeReader(){$('readerPanel').classList.remove('open');$('readerFrame').src='about:blank';}
