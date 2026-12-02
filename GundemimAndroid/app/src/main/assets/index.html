@@ -32,10 +32,17 @@ footer{text-align:center;color:#70839c;font-size:11px;padding:25px}
 </section>
 <div class="section-title">📰 Günün haberleri</div>
 <div class="tabs" id="tabs">
-<button class="tab active" data-cat="Türkiye">Türkiye</button><button class="tab" data-cat="Dünya">Dünya</button><button class="tab" data-cat="Ekonomi">Ekonomi</button><button class="tab" data-cat="Spor">Spor</button><button class="tab" data-cat="Teknoloji">Teknoloji</button>
+<button class="tab active" data-cat="Hepsi">Hepsi</button><button class="tab" data-cat="Türkiye">Türkiye</button><button class="tab" data-cat="Dünya">Dünya</button><button class="tab" data-cat="Ekonomi">Ekonomi</button><button class="tab" data-cat="Spor">Spor</button><button class="tab" data-cat="Teknoloji">Teknoloji</button><button class="tab" data-cat="İş İlanları">İş İlanları</button>
 </div>
 <div style="display:flex;justify-content:space-between;align-items:center"><span class="note" id="newsStatus">Haberler güncelleniyor…</span><button class="refresh" onclick="refreshAll()">↻ Yenile</button></div>
 <div id="news"><div class="loading">Güncel haberler getiriliyor…</div></div>
+<div id="jobs" hidden>
+ <div class="card"><div class="tag">TÜRKİYE GENELİ · RESMÎ KAYNAK</div><div class="headline">İŞKUR açık iş ilanları</div><div class="desc">Türkiye genelindeki açık iş ilanlarını şehir, meslek ve diğer kriterlere göre e-Devlet üzerinden sorgula.</div><div class="actions"><a href="https://www.turkiye.gov.tr/kriterlere-gore-acik-is-sorgulama" target="_blank">İlanları görüntüle ↗</a></div></div>
+ <div class="card"><div class="tag">KAMU PERSONEL ALIMI</div><div class="headline">Kariyer Kapısı – Kamu işe alım</div><div class="desc">Kamu kurumlarının yayımladığı personel ve iş/staj ilanlarını resmî platformdan takip et.</div><div class="actions"><a href="https://kariyerkapisi.gov.tr/" target="_blank">Kariyer Kapısı'nı aç ↗</a></div></div>
+ <div class="card"><div class="tag">TYP · TOPLUM YARARINA PROGRAM</div><div class="headline">İŞKUR TYP başvuru ve sorgulama</div><div class="desc">Toplum Yararına Program duyurularını ve başvuru hizmetlerini e-Devlet üzerinden kontrol et.</div><div class="actions"><a href="https://www.turkiye.gov.tr/iskur-toplum-yararina-programlar-typ" target="_blank">TYP hizmetini aç ↗</a></div></div>
+ <div class="card"><div class="tag">İŞKUR PROGRAMLARI</div><div class="headline">Kurslar ve program ilanları</div><div class="desc">İŞKUR kurs ve program ilanlarını, uygunluk şartlarını ve ön başvuru hizmetlerini incele.</div><div class="actions"><a href="https://www.turkiye.gov.tr/iskur-kurs-program-ilanlari-ve-on-basvurusu" target="_blank">Programları görüntüle ↗</a></div></div>
+ <p class="note">Başvuru ve ilan ayrıntıları ilgili resmî kurumların sayfalarında görüntülenir. Son başvuru tarihini ve şartları başvurmadan önce mutlaka kontrol et.</p>
+</div>
 <div class="section-title">🎬 Video gündem</div>
 <div class="card"><div class="headline">Günün video haberlerini izle</div><div class="desc">Güncel video haberler için YouTube'da haber akışını açabilirsin.</div><div class="actions"><a href="https://www.youtube.com/results?search_query=son+dakika+haberleri+Türkiye" target="_blank">▶ Video haberleri aç</a></div></div>
 <p class="note">Haberler Google Haberler RSS akışından, hava durumu Open-Meteo servisinden alınır. Haber başlıkları ilgili yayıncıya aittir. Bağlantı ve servis erişimi internet bağlantısına bağlıdır.</p>
@@ -47,7 +54,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 function refreshAll(){loadNews(activeCategory);if(window.AndroidApp)AndroidApp.loadWeather();}
 let activeCategory='Türkiye';
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.cat;loadNews(activeCategory)}));
-function loadNews(cat){$('news').innerHTML='<div class="loading">Haberler yükleniyor…</div>';$('newsStatus').textContent=cat+' gündemi';if(window.AndroidApp)AndroidApp.loadNews(cat);}
+function loadNews(cat){if(cat==='İş İlanları'){$('news').hidden=true;$('jobs').hidden=false;$('newsStatus').textContent='Türkiye genelindeki resmî iş ve program ilanları';return;}$('jobs').hidden=true;$('news').hidden=false;$('news').innerHTML='<div class="loading">Haberler yükleniyor…</div>';$('newsStatus').textContent=cat==='Hepsi'?'Tüm gündem başlıkları':cat+' gündemi';if(window.AndroidApp)AndroidApp.loadNews(cat);}
 window.onNewsLoaded=function(raw){let items=[];try{items=JSON.parse(raw)}catch(e){};if(!items.length){$('news').innerHTML='<div class="card">Haber akışına şu anda ulaşılamadı. İnternet bağlantını kontrol edip Yenile düğmesine bas.</div>';return;}
 $('news').innerHTML=items.map((n,i)=>`<article class="card"><div class="tag">${activeCategory} · Haber ${i+1}</div><div class="headline">${esc(n.title)}</div><div class="meta">${esc(n.date||'Güncel haber')}</div>${n.description?`<div class="desc">${esc(n.description.slice(0,220))}</div>`:''}<div class="actions"><a href="${safeUrl(n.link)}" target="_blank">Haberi kaynağında oku ↗</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n.title)}" target="_blank">▶ Video ara</a></div></article>`).join('');
 $('newsStatus').textContent=items.length+' haber listelendi';};
