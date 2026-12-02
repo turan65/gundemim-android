@@ -1,9 +1,12 @@
-name: Android APK Build
+name: Gundemim Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, ana ]
+    branches: [ main, fresh-app ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -18,13 +21,28 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configure Android SDK
+      - name: Locate Android SDK tools and accept licenses
+        shell: bash
         run: |
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          yes | sdkmanager --licenses
+          set -euo pipefail
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found under ANDROID_HOME"
+            find "$ANDROID_HOME" -maxdepth 4 -type d -print | head -80
+            exit 1
+          fi
+          echo "Using $SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --list_installed || true
 
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -34,12 +52,32 @@ jobs:
       - name: Extract project
         run: unzip -o Gundemim_Android_Projesi.zip -d .
 
+      - name: Align Java and Kotlin JVM targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_FILE="$(find GundemimAndroid/app -maxdepth 1 -type f -name 'build.gradle' -print -quit)"
+          if [ -z "$BUILD_FILE" ]; then
+            echo "Expected Groovy app/build.gradle was not found"
+            find GundemimAndroid/app -maxdepth 2 -type f -print
+            exit 1
+          fi
+          cat >> "$BUILD_FILE" <<'GRADLE'
+
+          // Keep Kotlin bytecode compatible with the Java 8 target configured by this project.
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions.jvmTarget = '1.8'
+          }
+          GRADLE
+          echo "Aligned Kotlin JVM target to 1.8 in $BUILD_FILE"
+
       - name: Build APK
         working-directory: GundemimAndroid
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Gundemim-APK
           path: GundemimAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
