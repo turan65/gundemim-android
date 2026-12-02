@@ -6,7 +6,7 @@ on:
     branches: [ main, fresh-app ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -49,8 +49,37 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: unzip -o Gundemim_Android_Projesi.zip -d .
+      - name: Ensure Android project source exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f GundemimAndroid/app/src/main/AndroidManifest.xml ]; then
+            unzip -o Gundemim_Android_Projesi.zip -d .
+          else
+            echo "Using committed Android source (including app branding)"
+          fi
+
+      - name: Use committed Android source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin fresh-app
+          git checkout fresh-app
+          test -f GundemimAndroid/app/src/main/AndroidManifest.xml
+          test -f GundemimAndroid/app/src/main/assets/index.html
+
+      - name: Inspect app source before customization
+        shell: bash
+        run: |
+          echo '===== PROJECT README ====='
+          cat GundemimAndroid/README.md 2>/dev/null || true
+          echo '===== SOURCE FILES ====='
+          find GundemimAndroid/app/src/main -maxdepth 5 -type f -print
+          echo '===== MAIN ACTIVITY ====='
+          sed -n '1,280p' GundemimAndroid/app/src/main/java/com/gundemim/app/MainActivity.kt 2>/dev/null || find GundemimAndroid/app/src/main/java -name '*.kt' -exec sh -c 'echo "--- $1"; sed -n "1,280p" "$1"' _ {} \;
+          echo '===== WEB ASSET ====='
+          sed -n '1,280p' GundemimAndroid/app/src/main/assets/index.html 2>/dev/null || true
+
 
       - name: Align Java and Kotlin JVM targets
         shell: bash

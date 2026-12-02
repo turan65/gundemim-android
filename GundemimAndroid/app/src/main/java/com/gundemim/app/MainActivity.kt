@@ -1,0 +1,122 @@
+package com.gundemim.app
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONArray
+import org.json.JSONObject
+import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserFactory
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val worker = Executors.newSingleThreadExecutor()
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = true
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = WebViewClient()
+        web.addJavascriptInterface(AppBridge(), "AndroidApp")
+        setContentView(web)
+        web.loadUrl("file:///android_asset/index.html")
+    }
+
+    inner class AppBridge {
+        @JavascriptInterface
+        fun loadNews(category: String) {
+            worker.execute {
+                val result = JSONArray()
+                val query = when (category.lowercase()) {
+                    "hepsi" -> "Türkiye dünya ekonomi spor teknoloji son dakika haberleri"
+                    "dünya" -> "dünya haberleri"
+                    "ekonomi" -> "Türkiye ekonomi enflasyon asgari ücret"
+                    "spor" -> "Türkiye spor haberleri"
+                    "teknoloji" -> "teknoloji bilim haberleri"
+                    else -> "Türkiye gündem son dakika"
+                }
+                val encoded = URLEncoder.encode(query, "UTF-8")
+                val feed = "https://news.google.com/rss/search?q=$encoded&hl=tr&gl=TR&ceid=TR:tr"
+                try {
+                    val connection = URL(feed).openConnection() as HttpURLConnection
+                    connection.connectTimeout = 12000
+                    connection.readTimeout = 12000
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 GundemimAndroid")
+                    connection.inputStream.use { input ->
+                        val parser = XmlPullParserFactory.newInstance().newPullParser()
+                        parser.setInput(input, "UTF-8")
+                        var event = parser.eventType
+                        var inItem = false
+                        var title = ""
+                        var link = ""
+                        var pubDate = ""
+                        var description = ""
+                        while (event != XmlPullParser.END_DOCUMENT && result.length() < 25) {
+                            when (event) {
+                                XmlPullParser.START_TAG -> when (parser.name.lowercase()) {
+                                    "item" -> { inItem = true; title = ""; link = ""; pubDate = ""; description = "" }
+                                    "title" -> if (inItem) title = parser.nextText()
+                                    "link" -> if (inItem) link = parser.nextText()
+                                    "pubdate" -> if (inItem) pubDate = parser.nextText()
+                                    "description" -> if (inItem) description = parser.nextText()
+                                }
+                                XmlPullParser.END_TAG -> if (parser.name.equals("item", true) && inItem) {
+                                    if (title.isNotBlank() && link.isNotBlank()) {
+                                        result.put(JSONObject()
+                                            .put("title", title.replace(Regex("<[^>]*>"), "").trim())
+                                            .put("link", link)
+                                            .put("date", pubDate)
+                                            .put("description", description.replace(Regex("<[^>]*>"), " ").trim()))
+                                    }
+                                    inItem = false
+                                }
+                            }
+                            event = parser.next()
+                        }
+                    }
+                    connection.disconnect()
+                } catch (_: Exception) { }
+                runOnUiThread {
+                    web.evaluateJavascript("window.onNewsLoaded(${JSONObject.quote(result.toString())})", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun loadWeather() {
+            worker.execute {
+                var payload = JSONObject().put("error", "Hava durumu alınamadı")
+                try {
+                    val endpoint = "https://api.open-meteo.com/v1/forecast?latitude=38.5019&longitude=43.4167&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=Asia%2FIstanbul"
+                    val connection = URL(endpoint).openConnection() as HttpURLConnection
+                    connection.connectTimeout = 12000
+                    connection.readTimeout = 12000
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    payload = JSONObject(body)
+                    connection.disconnect()
+                } catch (_: Exception) { }
+                runOnUiThread {
+                    web.evaluateJavascript("window.onWeatherLoaded(${JSONObject.quote(payload.toString())})", null)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
