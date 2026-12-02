@@ -49,8 +49,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: unzip -o Gundemim_Android_Projesi.zip -d .
+      - name: Ensure Android project source exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f GundemimAndroid/app/src/main/AndroidManifest.xml ]; then
+            unzip -o Gundemim_Android_Projesi.zip -d .
+          else
+            echo "Using committed Android source (including app branding)"
+          fi
 
       - name: Use committed Android source
         shell: bash
