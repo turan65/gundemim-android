@@ -1,5 +1,8 @@
 package com.gundemim.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.webkit.GeolocationPermissions
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
@@ -19,6 +22,8 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private val worker = Executors.newSingleThreadExecutor()
+    private var pendingGeoOrigin: String? = null
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,7 +32,19 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
-        web.webChromeClient = WebChromeClient()
+        web.settings.setGeolocationEnabled(true)
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                if (fine || coarse) callback.invoke(origin, true, false)
+                else {
+                    pendingGeoOrigin = origin
+                    pendingGeoCallback = callback
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 410)
+                }
+            }
+        }
         web.webViewClient = WebViewClient()
         web.settings.mediaPlaybackRequiresUserGesture = true
         web.addJavascriptInterface(AppBridge(), "AndroidApp")
@@ -35,6 +52,18 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
+
+
+    @Deprecated("Deprecated in Android API 23")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 410) {
+            val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
+            pendingGeoOrigin?.let { pendingGeoCallback?.invoke(it, granted, false) }
+            pendingGeoCallback = null
+            pendingGeoOrigin = null
+        }
+    }
 
     private fun findRelatedVideoId(title: String): String {
         if (title.isBlank()) return ""
@@ -130,16 +159,16 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun loadWeather() {
+        fun loadWeather(latitude: Double, longitude: Double, city: String) {
             worker.execute {
-                var payload = JSONObject().put("error", "Hava durumu alınamadı")
+                var payload = JSONObject().put("error", "Hava durumu alınamadı").put("city", city)
                 try {
-                    val endpoint = "https://api.open-meteo.com/v1/forecast?latitude=38.5019&longitude=43.4167&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=Asia%2FIstanbul"
+                    val endpoint = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto"
                     val connection = URL(endpoint).openConnection() as HttpURLConnection
                     connection.connectTimeout = 12000
                     connection.readTimeout = 12000
                     val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    payload = JSONObject(body)
+                    payload = JSONObject(body).put("city", city)
                     connection.disconnect()
                 } catch (_: Exception) { }
                 runOnUiThread {
