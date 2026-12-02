@@ -16,9 +16,41 @@ main{max-width:760px;margin:auto;padding:16px 15px 20px}.section-head{display:fl
 .note{font-size:10px;line-height:1.55;color:#9695a1;padding:10px 3px}.loading{text-align:center;padding:24px 12px;color:#9995a6;font-size:12px}.empty{background:#fff;border:1px dashed #e8e0ea;border-radius:17px;padding:20px;color:#898696;font-size:12px;line-height:1.5}
 .page{display:none}.page.active{display:block}.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fffc;border-top:1px solid #eee8e8;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav{border:0;background:transparent;color:#9993a2;border-radius:14px;padding:7px 2px;font-size:9px;font-weight:750;display:grid;justify-items:center;gap:3px}.nav .ico{font-size:19px}.nav.active{background:#f0ebf8;color:#7966a8}
 @media(min-width:600px){main{padding-left:22px;padding-right:22px}.quickgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.clock{font-size:48px}}
+
+/* Desktop-inspired shell */
+body{background:#0b1220;color:#e8edf7;padding-bottom:82px}
+.desktop-topbar{height:34px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;background:#101a2c;color:#dce5f4;font-size:10px;border-bottom:1px solid #24334b;position:sticky;top:0;z-index:20}
+.desktop-topbar .sys-left,.desktop-topbar .sys-right{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.desktop-topbar .sys-brand{font-weight:900;letter-spacing:.7px;color:#b9a6f2}
+.desktop-topbar .sys-dot{width:6px;height:6px;background:#62d49a;border-radius:50%;display:inline-block}
+.top{padding:17px 17px 15px;background:linear-gradient(135deg,#17243a,#20233e 58%,#302744);border-bottom:1px solid #34415a;color:#f4f6fc}
+.brand{color:#fff}.logo{background:linear-gradient(145deg,#6d7fe5,#9a79d7);border-radius:12px}
+.live{background:#183d39;color:#8ee0bd}
+.greeting,.date,.welcome{color:#b5bfd2}.clock{color:#fff}
+main{max-width:1000px;padding:15px 13px 25px}
+.section-head h2{color:#f0f3fb}.section-head small{color:#a8b4c9}
+.weather,.quick,.news-card,.feature,.empty{box-shadow:0 10px 28px #02081735}
+.weather{background:linear-gradient(125deg,#202f4a,#332d50 65%,#443148);border:1px solid #46516c;color:#f5f6fc}
+.weather-place,.weather-desc{color:#c2c9db}.temperature{color:#fff}
+.day,.hour{background:#ffffff13;border-color:#ffffff1a;color:#c5cce0}.day b,.hour b{color:#fff}
+.quick{border:1px solid #ffffff24;color:#f8f9fd}.q-pink{background:linear-gradient(135deg,#513a59,#372f50)}.q-peach{background:linear-gradient(135deg,#624538,#40364a)}.q-lilac{background:linear-gradient(135deg,#3e4770,#343451)}.q-mint{background:linear-gradient(135deg,#28534d,#263c4d)}.quick span:last-child{color:#c1c8da}
+.tabs{background:#121d30;border:1px solid #293750;border-radius:16px;padding:8px;margin-bottom:10px}.tab{background:#1c2940;border-color:#34435d;color:#c0c9dc}.tab.active{background:#7865c8;border-color:#9884e8}
+.news-card{background:#17243a;border-color:#2c3b55}.headline{color:#f3f5fb}.meta,.desc{color:#b0bbcf}
+.feature{background:linear-gradient(130deg,#203d3b,#25364a);border-color:#344c5a;color:#f5f7fc}.feature.purple{background:linear-gradient(130deg,#302c50,#462e4c);border-color:#51436c}.feature p,.note{color:#c0c6d6}
+.pill-link{background:#eee9ff;color:#51418a}.refresh{background:#34345a;color:#e4ddff}.status{color:#b5bfd2}
+.empty{background:#17243a;border-color:#46516c;color:#c6cde0}
+.bottom{background:#101a2c;border-top:1px solid #2b3a54;padding:7px 9px calc(7px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nav{color:#aab5ca;min-width:0;padding:7px 9px;font-size:10px;border:1px solid transparent}.nav.active{background:#303253;color:#e9e4ff;border-color:#514d7b}
+.desktop-task{display:flex;align-items:center;gap:5px;flex:1;overflow:auto;scrollbar-width:none}.desktop-task::-webkit-scrollbar{display:none}
+.task-btn{border:1px solid #34435d;background:#1b2940;color:#e5eaf5;border-radius:11px;min-width:37px;height:37px;padding:0 10px;font-size:11px;font-weight:800}
+.task-btn.primary{background:#6756b1;border-color:#8672d7}.task-clock{font-size:9px;color:#c4cde0;text-align:right;white-space:nowrap;line-height:1.4}
+.page{min-height:45vh}
+@media(min-width:700px){.quickgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.top{padding-left:24px;padding-right:24px}.desktop-topbar{padding-left:22px;padding-right:22px}}
+
 </style>
 </head>
 <body>
+<div class="desktop-topbar"><div class="sys-left"><span class="sys-brand">◈ GÜNDEMPUSULA OS</span><span>▦ Masaüstü</span><span class="sys-dot"></span><span>Çevrimiçi</span></div><div class="sys-right"><span>◉ Güvenli bağlantı</span><span id="systemDate">--</span></div></div>
 <header class="top"><div class="brandline"><div class="brand"><div class="logo">✦</div><span>GÜNDEMPUSULA</span></div><span class="live">● CANLI GÜNDEM</span></div><div class="greeting" id="greeting">Günün güzel geçsin ✨</div><div class="clockrow"><div class="clock" id="clock">00:00:00</div><div class="date" id="date"></div></div><div class="welcome">Dünyada ve Türkiye'de neler oluyor, birlikte bakalım.</div></header>
 <main>
 <section class="page active" id="home">
@@ -58,12 +90,17 @@ main{max-width:760px;margin:auto;padding:16px 15px 20px}.section-head{display:fl
 <p class="note">Videolar yayıncı platformunda açılır. Açılma hızı internet bağlantına ve video sağlayıcısına bağlıdır.</p>
 </section>
 </main>
-<nav class="bottom" style="grid-template-columns:repeat(5,1fr)"><button class="nav active" data-page="home"><span class="ico">⌂</span>Ana Sayfa</button><button class="nav" data-page="news"><span class="ico">▤</span>Haberler</button><button class="nav" data-page="quakes"><span class="ico">🌍</span>Deprem</button><button class="nav" data-page="videos"><span class="ico">▷</span>Videolar</button><button class="nav" data-page="jobs"><span class="ico">♡</span>İş Fırsatları</button></nav>
+<nav class="bottom" aria-label="Masaüstü görev çubuğu"><button class="task-btn primary" onclick="toggleStartMenu()">⊞</button><button class="task-btn" onclick="goBack()" aria-label="Geri">‹</button><button class="task-btn" onclick="goForward()" aria-label="İleri">›</button><div class="desktop-task"><button class="nav active" data-page="home"><span class="ico">⌂</span>Ana ekran</button><button class="nav" data-page="news"><span class="ico">▤</span>Haberler</button><button class="nav" data-page="quakes"><span class="ico">🌍</span>Deprem</button><button class="nav" data-page="videos"><span class="ico">▷</span>Videolar</button><button class="nav" data-page="jobs"><span class="ico">▣</span>İş</button></div><div class="task-clock" id="taskClock">--:--<br>--</div></nav><div id="startMenu" style="display:none;position:fixed;z-index:30;bottom:68px;left:10px;width:min(290px,calc(100vw - 20px));background:#18243a;border:1px solid #455574;border-radius:18px;padding:14px;box-shadow:0 18px 50px #0009;color:#f3f5fc"><b style="display:block;margin:3px 4px 12px">⊞ GündemPusula Başlat</b><div class="quickgrid"><button class="quick q-lilac" onclick="openDesktopPage('home')">🏠<strong>Ana ekran</strong></button><button class="quick q-pink" onclick="openDesktopPage('news')">📰<strong>Haberler</strong></button><button class="quick q-mint" onclick="openDesktopPage('quakes')">🌍<strong>Deprem</strong></button><button class="quick q-peach" onclick="openDesktopPage('videos')">🎬<strong>Videolar</strong></button><button class="quick q-lilac" onclick="openDesktopPage('jobs')">💼<strong>İş fırsatları</strong></button></div></div>
 <script>
-const $=id=>document.getElementById(id);let activeCategory='Hepsi';let cachedNews=[];
-function updateClock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').innerHTML=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})+'<br>'+d.getFullYear();const h=d.getHours();$('greeting').textContent=(h<11?'Günaydın ☀️':h<18?'Güzel bir gün dileriz 🌷':'İyi akşamlar 🌙')+' Bugün de gündem seninle.';}
+const $=id=>document.getElementById(id);let activeCategory='Hepsi';let cachedNews=[];let pageHistory=['home'];let historyIndex=0;
+function updateClock(){const d=new Date();if($('systemDate'))$('systemDate').textContent=d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});if($('taskClock'))$('taskClock').innerHTML=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'<br>'+d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});$('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').innerHTML=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})+'<br>'+d.getFullYear();const h=d.getHours();$('greeting').textContent=(h<11?'Günaydın ☀️':h<18?'Güzel bir gün dileriz 🌷':'İyi akşamlar 🌙')+' Bugün de gündem seninle.';}
 updateClock();setInterval(updateClock,1000);
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='news'&&!cachedNews.length)loadNews(activeCategory);}
+function renderPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='news'&&!cachedNews.length)loadNews(activeCategory);if($('startMenu'))$('startMenu').style.display='none';}
+function showPage(name){if(!document.getElementById(name))return;if(pageHistory[historyIndex]!==name){pageHistory=pageHistory.slice(0,historyIndex+1);pageHistory.push(name);historyIndex=pageHistory.length-1;}renderPage(name);}
+function openDesktopPage(name){showPage(name)}
+function goBack(){if(historyIndex>0){historyIndex--;renderPage(pageHistory[historyIndex]);}}
+function goForward(){if(historyIndex<pageHistory.length-1){historyIndex++;renderPage(pageHistory[historyIndex]);}}
+function toggleStartMenu(){const m=$('startMenu');m.style.display=m.style.display==='block'?'none':'block';}
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
 function setCategory(cat){activeCategory=cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.cat===cat));loadNews(cat);showPage('news');}
