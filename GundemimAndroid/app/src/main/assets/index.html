@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>GÜNDEMİM</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--muted:#9aabc2;--text:#f4f7fb;--blue:#60a5fa;--line:#26364c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 18px 18px;background:linear-gradient(140deg,#142c4a,#101827);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:1.5px;color:#8fc3ff;font-size:13px}.hero{font-size:26px;font-weight:800;margin:9px 0 4px}.sub{color:var(--muted);font-size:13px}
+main{padding:15px;max-width:760px;margin:auto}.section-title{font-size:19px;font-weight:800;margin:20px 0 12px}
+.weather{background:linear-gradient(135deg,#173b61,#14243a);border:1px solid #2b4b6d;border-radius:18px;padding:16px}
+.weather-top{display:flex;justify-content:space-between;align-items:center}.temp{font-size:40px;font-weight:800}.weather small{color:#c6d8ea}
+.days{display:flex;gap:8px;margin-top:14px;overflow:auto}.day{background:#ffffff12;border-radius:12px;padding:10px;min-width:90px;font-size:12px}.day b{display:block;font-size:16px;margin:6px 0}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tab{border:1px solid var(--line);background:var(--panel);color:#dbeafe;border-radius:22px;padding:10px 14px;white-space:nowrap}.tab.active{background:#2563eb;border-color:#2563eb;color:white}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.tag{color:#8fc3ff;font-size:11px;font-weight:700;text-transform:uppercase}.headline{font-weight:750;font-size:16px;line-height:1.35;margin:7px 0}.meta{font-size:11px;color:var(--muted)}.desc{font-size:13px;line-height:1.45;color:#c6d2e2;margin-top:8px}.actions{display:flex;gap:14px;margin-top:12px}.actions a,.actions button{font-size:12px;color:#8fc3ff;background:none;border:0;padding:0;text-decoration:none}
+.hourly{display:flex;gap:8px;overflow:auto;margin-top:12px}.hour{min-width:65px;background:#ffffff12;border-radius:10px;padding:9px;text-align:center;font-size:12px}.hour b{display:block;font-size:15px;margin:5px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.loading{color:var(--muted);padding:18px;text-align:center}.refresh{background:#2563eb;color:white;border:0;padding:10px 14px;border-radius:12px;font-weight:700}
+footer{text-align:center;color:#70839c;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header><div class="brand">🇹🇷 GÜNDEMİM</div><div class="hero">Türkiye ve Dünya</div><div class="sub" id="today">Güncel haber merkezi</div></header>
+<main>
+<div class="section-title">🌤️ Van hava durumu</div>
+<section class="weather">
+ <div class="weather-top"><div><small>Van, Türkiye · Şu an</small><div class="temp" id="temp">--°</div><small id="feels">Hissedilen --°</small></div><div style="font-size:42px" id="weatherIcon">🌤️</div></div>
+ <div class="sub" id="weatherStatus">Tahmin yükleniyor…</div>
+ <div class="days" id="days"><div class="loading">3 günlük tahmin hazırlanıyor…</div></div>
+ <div class="section-title" style="font-size:14px;margin:16px 0 4px">Saatlik sıcaklık</div><div class="hourly" id="hours"></div>
+</section>
+<div class="section-title">📰 Günün haberleri</div>
+<div class="tabs" id="tabs">
+<button class="tab active" data-cat="Türkiye">Türkiye</button><button class="tab" data-cat="Dünya">Dünya</button><button class="tab" data-cat="Ekonomi">Ekonomi</button><button class="tab" data-cat="Spor">Spor</button><button class="tab" data-cat="Teknoloji">Teknoloji</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="note" id="newsStatus">Haberler güncelleniyor…</span><button class="refresh" onclick="refreshAll()">↻ Yenile</button></div>
+<div id="news"><div class="loading">Güncel haberler getiriliyor…</div></div>
+<div class="section-title">🎬 Video gündem</div>
+<div class="card"><div class="headline">Günün video haberlerini izle</div><div class="desc">Güncel video haberler için YouTube'da haber akışını açabilirsin.</div><div class="actions"><a href="https://www.youtube.com/results?search_query=son+dakika+haberleri+Türkiye" target="_blank">▶ Video haberleri aç</a></div></div>
+<p class="note">Haberler Google Haberler RSS akışından, hava durumu Open-Meteo servisinden alınır. Haber başlıkları ilgili yayıncıya aittir. Bağlantı ve servis erişimi internet bağlantısına bağlıdır.</p>
+</main><footer>GÜNDEMİM · Kişisel haber merkeziniz</footer>
+<script>
+const $=id=>document.getElementById(id);
+const dayNames=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+$('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function refreshAll(){loadNews(activeCategory);if(window.AndroidApp)AndroidApp.loadWeather();}
+let activeCategory='Türkiye';
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.cat;loadNews(activeCategory)}));
+function loadNews(cat){$('news').innerHTML='<div class="loading">Haberler yükleniyor…</div>';$('newsStatus').textContent=cat+' gündemi';if(window.AndroidApp)AndroidApp.loadNews(cat);}
+window.onNewsLoaded=function(raw){let items=[];try{items=JSON.parse(raw)}catch(e){};if(!items.length){$('news').innerHTML='<div class="card">Haber akışına şu anda ulaşılamadı. İnternet bağlantını kontrol edip Yenile düğmesine bas.</div>';return;}
+$('news').innerHTML=items.map((n,i)=>`<article class="card"><div class="tag">${activeCategory} · Haber ${i+1}</div><div class="headline">${esc(n.title)}</div><div class="meta">${esc(n.date||'Güncel haber')}</div>${n.description?`<div class="desc">${esc(n.description.slice(0,220))}</div>`:''}<div class="actions"><a href="${safeUrl(n.link)}" target="_blank">Haberi kaynağında oku ↗</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n.title)}" target="_blank">▶ Video ara</a></div></article>`).join('');
+$('newsStatus').textContent=items.length+' haber listelendi';};
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeUrl(s){try{let u=new URL(s);return ['https:'].includes(u.protocol)?u.href:'#'}catch(e){return '#'}}
+function weatherText(code){if(code===0)return 'Açık';if([1,2,3].includes(code))return 'Parçalı bulutlu';if([45,48].includes(code))return 'Sisli';if([51,53,55,61,63,65,80,81,82].includes(code))return 'Yağışlı';if([71,73,75,77].includes(code))return 'Karlı';return 'Değişken';}
+window.onWeatherLoaded=function(raw){let w;try{w=JSON.parse(raw)}catch(e){return}if(w.error){$('weatherStatus').textContent='Hava durumu verisi alınamadı';return}
+const c=w.current||{};$('temp').textContent=Math.round(c.temperature_2m??0)+'°';$('feels').textContent='Hissedilen '+Math.round(c.apparent_temperature??0)+'° · Nem '+(c.relative_humidity_2m??'--')+'%';$('weatherStatus').textContent='Rüzgâr '+Math.round(c.wind_speed_10m??0)+' km/sa';
+const d=w.daily||{};$('days').innerHTML=(d.time||[]).map((date,i)=>`<div class="day">${new Date(date+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short'})}<b>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b><small>${weatherText(d.weather_code[i])}</small></div>`).join('');
+const h=w.hourly||{};let now=new Date();let ix=(h.time||[]).findIndex(t=>new Date(t)>=now);if(ix<0)ix=0;$('hours').innerHTML=(h.time||[]).slice(ix,ix+12).map((t,j)=>`<div class="hour">${new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}<b>${Math.round(h.temperature_2m[ix+j])}°</b><small>Yağış %${h.precipitation_probability?.[ix+j]??0}</small></div>`).join('');
+};
+window.onload=refreshAll;
+</script>
+</body></html>
