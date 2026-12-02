@@ -64,6 +64,7 @@ jobs:
           echo '===== WEB ASSET ====='
           sed -n '1,280p' GundemimAndroid/app/src/main/assets/index.html 2>/dev/null || true
 
+
       - name: Align Java and Kotlin JVM targets
         shell: bash
         run: |
