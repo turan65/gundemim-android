@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private val worker = Executors.newSingleThreadExecutor()
+    private val worker = Executors.newFixedThreadPool(3)
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
 
@@ -72,7 +72,8 @@ class MainActivity : Activity() {
             val query = URLEncoder.encode(title.take(120), "UTF-8")
             connection = URL("https://www.youtube.com/feeds/videos.xml?search_query=$query").openConnection() as HttpURLConnection
             connection.connectTimeout = 5000
-            connection.readTimeout = 5000
+            connection.readTimeout = 3500
+            connection.connectTimeout = 3500
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
             val xml = connection.inputStream.bufferedReader().use { it.readText() }
             Regex("<yt:videoId>([^<]+)</yt:videoId>").find(xml)?.groupValues?.getOrNull(1) ?: ""
@@ -86,7 +87,9 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (::web.isInitialized) {
-            web.evaluateJavascript("goBack()", null)
+            web.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : false") { handled ->
+                if (handled != "true") runOnUiThread { super@MainActivity.onBackPressed() }
+            }
         } else {
             super.onBackPressed()
         }
@@ -147,7 +150,7 @@ class MainActivity : Activity() {
                     connection.disconnect()
                 } catch (_: Exception) { }
                 // Attach related YouTube RSS videos to the first six stories.
-                for (i in 0 until minOf(result.length(), 6)) {
+                for (i in 0 until minOf(result.length(), 3)) {
                     val item = result.optJSONObject(i) ?: continue
                     val videoId = findRelatedVideoId(item.optString("title"))
                     if (videoId.isNotBlank()) item.put("videoId", videoId)
@@ -173,6 +176,35 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { }
                 runOnUiThread {
                     web.evaluateJavascript("window.onWeatherLoaded(${JSONObject.quote(payload.toString())})", null)
+                }
+            }
+        }
+        @JavascriptInterface
+        fun loadEarthquakes() {
+            worker.execute {
+                val result = JSONArray()
+                try {
+                    val connection = URL("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson").openConnection() as HttpURLConnection
+                    connection.connectTimeout = 12000
+                    connection.readTimeout = 12000
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 GundemimAndroid")
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    val features = JSONObject(body).optJSONArray("features") ?: JSONArray()
+                    for (i in 0 until minOf(features.length(), 30)) {
+                        val feature = features.optJSONObject(i) ?: continue
+                        val properties = feature.optJSONObject("properties") ?: continue
+                        val geometry = feature.optJSONObject("geometry")?.optJSONArray("coordinates") ?: JSONArray()
+                        result.put(JSONObject()
+                            .put("magnitude", properties.optDouble("mag", 0.0))
+                            .put("place", properties.optString("place", "Konum bilgisi yok"))
+                            .put("time", properties.optLong("time", 0L))
+                            .put("url", properties.optString("url", ""))
+                            .put("depth", if (geometry.length() > 2) geometry.optDouble(2, 0.0) else 0.0))
+                    }
+                    connection.disconnect()
+                } catch (_: Exception) { }
+                runOnUiThread {
+                    web.evaluateJavascript("window.onEarthquakesLoaded(" + JSONObject.quote(result.toString()) + ")", null)
                 }
             }
         }
