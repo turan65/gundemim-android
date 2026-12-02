@@ -59,12 +59,10 @@ jobs:
             echo "Using committed Android source (including app branding)"
           fi
 
-      - name: Use committed Android source
+      - name: Verify committed Android source
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin fresh-app
-          git checkout fresh-app
           test -f GundemimAndroid/app/src/main/AndroidManifest.xml
           test -f GundemimAndroid/app/src/main/assets/index.html
 
