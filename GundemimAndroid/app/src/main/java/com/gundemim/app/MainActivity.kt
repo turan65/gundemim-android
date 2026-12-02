@@ -6,6 +6,7 @@ import android.webkit.GeolocationPermissions
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.os.Build
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -28,6 +29,9 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(16, 26, 44)
+        window.navigationBarColor = android.graphics.Color.rgb(16, 26, 44)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) window.decorView.systemUiVisibility = 0
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -170,6 +174,11 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    @Deprecated("Deprecated in Android API 33")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 
     override fun onDestroy() {
