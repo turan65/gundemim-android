@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#101827">
-<title>GÜNDEMİM</title>
+<title>En Yeni Gündem</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d2e;--muted:#9aabc2;--text:#f4f7fb;--blue:#60a5fa;--line:#26364c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px 18px 18px;background:linear-gradient(140deg,#142c4a,#101827);border-bottom:1px solid var(--line)}
-.brand{font-weight:900;letter-spacing:1.5px;color:#8fc3ff;font-size:13px}.hero{font-size:26px;font-weight:800;margin:9px 0 4px}.sub{color:var(--muted);font-size:13px}
+header{padding:20px 18px 18px;background:linear-gradient(140deg,#142c4a,#101827);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px;color:#dcecff;font-size:15px}.brand-mark{width:38px;height:38px;flex:none;filter:drop-shadow(0 3px 8px #0006)}.brand-copy{display:flex;flex-direction:column;gap:2px}.brand-copy small{font-size:9px;letter-spacing:2px;color:#8fc3ff;font-weight:700}.hero{font-size:26px;font-weight:800;margin:9px 0 4px}.sub{color:var(--muted);font-size:13px}
 main{padding:15px;max-width:760px;margin:auto}.section-title{font-size:19px;font-weight:800;margin:20px 0 12px}
 .weather{background:linear-gradient(135deg,#173b61,#14243a);border:1px solid #2b4b6d;border-radius:18px;padding:16px}
 .weather-top{display:flex;justify-content:space-between;align-items:center}.temp{font-size:40px;font-weight:800}.weather small{color:#c6d8ea}
@@ -21,7 +21,7 @@ footer{text-align:center;color:#70839c;font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="brand">🇹🇷 GÜNDEMİM</div><div class="hero">Türkiye ve Dünya</div><div class="sub" id="today">Güncel haber merkezi</div></header>
+<header><div class="brand"><svg class="brand-mark" viewBox="0 0 108 108" role="img" aria-label="En Yeni Gündem logosu"><rect x="3" y="3" width="102" height="102" rx="27" fill="#0b1220"/><path d="M30 20h34l16 16v49a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6" fill="#eaf4ff"/><path d="M64 20v16h16" fill="#8fc3ff"/><path d="M36 47h32M36 58h32M36 69h21" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="76" r="13" fill="#ef4444"/><path d="M75 68v9m0 5v.5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><span class="brand-copy"><span>EN YENİ GÜNDEM</span><small>HABERİN NABZI</small></span></div><div class="hero">Türkiye ve Dünya</div><div class="sub" id="today">Güncel haber merkezi</div></header>
 <main>
 <div class="section-title">🌤️ Van hava durumu</div>
 <section class="weather">
@@ -39,7 +39,7 @@ footer{text-align:center;color:#70839c;font-size:11px;padding:25px}
 <div class="section-title">🎬 Video gündem</div>
 <div class="card"><div class="headline">Günün video haberlerini izle</div><div class="desc">Güncel video haberler için YouTube'da haber akışını açabilirsin.</div><div class="actions"><a href="https://www.youtube.com/results?search_query=son+dakika+haberleri+Türkiye" target="_blank">▶ Video haberleri aç</a></div></div>
 <p class="note">Haberler Google Haberler RSS akışından, hava durumu Open-Meteo servisinden alınır. Haber başlıkları ilgili yayıncıya aittir. Bağlantı ve servis erişimi internet bağlantısına bağlıdır.</p>
-</main><footer>GÜNDEMİM · Kişisel haber merkeziniz</footer>
+</main><footer>EN YENİ GÜNDEM · Güncel haber merkezi</footer>
 <script>
 const $=id=>document.getElementById(id);
 const dayNames=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
