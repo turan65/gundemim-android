@@ -52,22 +52,14 @@ jobs:
       - name: Extract project
         run: unzip -o Gundemim_Android_Projesi.zip -d .
 
-      - name: Add extracted Android source to repository
+      - name: Use committed Android source
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git fetch origin fresh-app
           git checkout fresh-app
-          unzip -o Gundemim_Android_Projesi.zip -d .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add GundemimAndroid
-          if ! git diff --cached --quiet; then
-            git commit -m "Add extracted Android project sources"
-            git push origin fresh-app
-          fi
+          test -f GundemimAndroid/app/src/main/AndroidManifest.xml
+          test -f GundemimAndroid/app/src/main/assets/index.html
 
       - name: Inspect app source before customization
         shell: bash
