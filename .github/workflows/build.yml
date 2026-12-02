@@ -52,6 +52,18 @@ jobs:
       - name: Extract project
         run: unzip -o Gundemim_Android_Projesi.zip -d .
 
+      - name: Inspect app source before customization
+        shell: bash
+        run: |
+          echo '===== PROJECT README ====='
+          cat GundemimAndroid/README.md 2>/dev/null || true
+          echo '===== SOURCE FILES ====='
+          find GundemimAndroid/app/src/main -maxdepth 5 -type f -print
+          echo '===== MAIN ACTIVITY ====='
+          sed -n '1,280p' GundemimAndroid/app/src/main/java/com/gundemim/app/MainActivity.kt 2>/dev/null || find GundemimAndroid/app/src/main/java -name '*.kt' -exec sh -c 'echo "--- $1"; sed -n "1,280p" "$1"' _ {} \;
+          echo '===== WEB ASSET ====='
+          sed -n '1,280p' GundemimAndroid/app/src/main/assets/index.html 2>/dev/null || true
+
       - name: Align Java and Kotlin JVM targets
         shell: bash
         run: |
