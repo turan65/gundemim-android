@@ -39,7 +39,7 @@ class MainActivity : Activity() {
         fun loadNews(category: String) {
             worker.execute {
                 val result = JSONArray()
-                val query = when (category.lowercase()) {
+                val query = when (category.lowercase()) {\n                    "hepsi" -> "Türkiye dünya ekonomi spor teknoloji son dakika haberleri"
                     "dünya" -> "dünya haberleri"
                     "ekonomi" -> "Türkiye ekonomi enflasyon asgari ücret"
                     "spor" -> "Türkiye spor haberleri"
