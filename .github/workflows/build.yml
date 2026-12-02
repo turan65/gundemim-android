@@ -1,12 +1,18 @@
-name: Gundemim Android APK
+name: En Yeni Gündem Android APK
+
+run-name: En Yeni Gündem APK · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, fresh-app ]
+    branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
